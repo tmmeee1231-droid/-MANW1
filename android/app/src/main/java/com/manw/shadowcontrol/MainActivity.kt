@@ -49,28 +49,28 @@ class MainActivity : Activity() {
         addText("إدارة أجهزتك الشخصية بموافقتك", 18f, white, true, 22)
 
         addPanel {
-            addText("حالة التطبيق", 18f, white, true)
-            addText("التطبيق يعمل محليًا. ربط الأجهزة والسيرفر لم يتم تفعيله بعد.", 14f, muted)
-            addText("الحالة: غير متصل بسيرفر", 14f, red, true)
+            addPanelText("حالة التطبيق", 18f, white, true)
+            addPanelText("التطبيق يعمل محليًا. ربط الأجهزة والسيرفر لم يتم تفعيله بعد.", 14f, muted)
+            addPanelText("الحالة: غير متصل بسيرفر", 14f, red, true)
         }
 
         addPanel {
-            addText("الأذونات", 18f, white, true)
-            addText("لن نطلب أي إذن إلا عند تشغيل الميزة المرتبطة به. ويمكنك سحب الإذن من إعدادات الهاتف.", 14f, muted)
-            addButton("تفعيل إشعارات MANW") { requestNotificationPermission() }
+            addPanelText("الأذونات", 18f, white, true)
+            addPanelText("لن نطلب أي إذن إلا عند تشغيل الميزة المرتبطة به. ويمكنك سحب الإذن من إعدادات الهاتف.", 14f, muted)
+            addPanelButton("تفعيل إشعارات MANW") { requestNotificationPermission() }
         }
 
         addPanel {
-            addText("مشاركة الصور والفيديوهات", 18f, white, true)
-            addText("اختر بنفسك الملفات التي تريد مشاركتها. الاختيار لا يرفع الملفات إلى أي خادم في هذه النسخة.", 14f, muted)
-            addButton("اختيار صورة أو فيديو") { openSystemPicker() }
-            selectedInfo = addText("لم يتم اختيار ملف بعد", 13f, muted)
+            addPanelText("مشاركة الصور والفيديوهات", 18f, white, true)
+            addPanelText("اختر بنفسك الملفات التي تريد مشاركتها. الاختيار لا يرفع الملفات إلى أي خادم في هذه النسخة.", 14f, muted)
+            addPanelButton("اختيار صورة أو فيديو") { openSystemPicker() }
+            selectedInfo = addPanelText("لم يتم اختيار ملف بعد", 13f, muted)
         }
 
         addPanel {
-            addText("ربط جهاز", 18f, white, true)
-            addText("سيُضاف الاقتران الآمن برمز مؤقت بعد تجهيز الخادم. لا يوجد اتصال خفي أو تحكم دون موافقة.", 14f, muted)
-            addText("الاقتران: قيد التطوير", 13f, red, true)
+            addPanelText("ربط جهاز", 18f, white, true)
+            addPanelText("سيُضاف الاقتران الآمن برمز مؤقت بعد تجهيز الخادم. لا يوجد اتصال خفي أو تحكم دون موافقة.", 14f, muted)
+            addPanelText("الاقتران: قيد التطوير", 13f, red, true)
         }
 
         addText("MANW • إصدار 0.1.0 • تحكم واضح وآمن", 12f, muted, false, 24)
@@ -110,7 +110,7 @@ class MainActivity : Activity() {
         return view
     }
 
-    private fun LinearLayout.addText(
+    private fun LinearLayout.addPanelText(
         value: String,
         size: Float,
         color: Int,
@@ -143,7 +143,7 @@ class MainActivity : Activity() {
         root.addView(button, params)
     }
 
-    private fun LinearLayout.addButton(label: String, action: () -> Unit) {
+    private fun LinearLayout.addPanelButton(label: String, action: () -> Unit) {
         val button = Button(this@MainActivity).apply {
             text = label
             setTextColor(white)
