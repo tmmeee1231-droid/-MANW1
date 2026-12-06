@@ -2,6 +2,7 @@ package com.manw.shadowcontrol;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -40,6 +41,26 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         buildScreen();
+        showFirstRunSetup();
+    }
+
+    private void showFirstRunSetup() {
+        android.content.SharedPreferences prefs = getPreferences(MODE_PRIVATE);
+        if (prefs.getBoolean("first_run_setup_shown", false)) return;
+
+        new AlertDialog.Builder(this)
+                .setTitle("إعداد MANW لأول مرة")
+                .setMessage("سنطلب إذن الإشعارات فقط الآن إذا كان إصدار أندرويد يحتاجه. اختيار الصور والفيديوهات يتم من منتقي ملفات النظام ولا يحتاج إذن الوصول الكامل للملفات. أذونات الكاميرا والميكروفون وأي صلاحيات خاصة لن تُطلب إلا عند إضافة ميزة واضحة تحتاجها.")
+                .setPositiveButton("متابعة وطلب إذن الإشعارات", (dialog, which) -> {
+                    prefs.edit().putBoolean("first_run_setup_shown", true).apply();
+                    requestNotifications();
+                })
+                .setNegativeButton("ليس الآن", (dialog, which) -> {
+                    prefs.edit().putBoolean("first_run_setup_shown", true).apply();
+                    status.setText("يمكنك تفعيل الإشعارات لاحقًا من زر الأذونات.");
+                })
+                .setCancelable(false)
+                .show();
     }
 
     private void buildScreen() {
