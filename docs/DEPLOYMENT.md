@@ -29,6 +29,8 @@ cd -MANW1/server
 npm install
 mkdir -p data
 export ADMIN_API_KEY="$(openssl rand -hex 32)"
+printf '%s' "$ADMIN_API_KEY" > "$HOME/.manw_admin_key"
+chmod 600 "$HOME/.manw_admin_key"
 export PORT=3000
 export DB_PATH="$PWD/data/manw.sqlite"
 npm start
@@ -60,7 +62,7 @@ cloudflared tunnel --url http://127.0.0.1:3000
 في جلسة Termux ثالثة:
 
 ```sh
-cd ~/ -MANW1/bot
+cd -- "$HOME/-MANW1/bot"
 npm install
 cp .env.example .env
 nano .env
@@ -75,6 +77,7 @@ nano .env
 ثم شغّل:
 
 ```sh
+export ADMIN_API_KEY="$(cat "$HOME/.manw_admin_key")"
 set -a
 . ./.env
 set +a
