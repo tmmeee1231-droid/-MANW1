@@ -51,8 +51,48 @@ final class DeviceCredentialStore {
         return new String(cipher.doFinal(encrypted), "UTF-8");
     }
 
+    static void saveBotToken(Context context, String token) throws Exception {
+        saveEncryptedValue(context, "telegram_bot_token", token);
+    }
+
+    static String loadBotToken(Context context) throws Exception {
+        return loadEncryptedValue(context, "telegram_bot_token");
+    }
+
+    private static void saveEncryptedValue(Context context, String preferenceKey, String value)
+            throws Exception {
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey());
+        byte[] encrypted = cipher.doFinal(value.getBytes("UTF-8"));
+        ByteBuffer payload = ByteBuffer.allocate(4 + cipher.getIV().length + encrypted.length);
+        payload.putInt(cipher.getIV().length);
+        payload.put(cipher.getIV());
+        payload.put(encrypted);
+        prefs(context).edit().putString(preferenceKey,
+                Base64.encodeToString(payload.array(), Base64.NO_WRAP)).apply();
+    }
+
+    private static String loadEncryptedValue(Context context, String preferenceKey)
+            throws Exception {
+        String encoded = prefs(context).getString(preferenceKey, null);
+        if (encoded == null) return null;
+        byte[] payload = Base64.decode(encoded, Base64.NO_WRAP);
+        ByteBuffer buffer = ByteBuffer.wrap(payload);
+        int ivLength = buffer.getInt();
+        if (ivLength < 12 || ivLength > 16 || buffer.remaining() <= ivLength) {
+            throw new IllegalStateException("Invalid encrypted value");
+        }
+        byte[] iv = new byte[ivLength];
+        buffer.get(iv);
+        byte[] encrypted = new byte[buffer.remaining()];
+        buffer.get(encrypted);
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), new GCMParameterSpec(128, iv));
+        return new String(cipher.doFinal(encrypted), "UTF-8");
+    }
+
     static void clear(Context context) {
-        prefs(context).edit().remove("device_token").remove("device_id").apply();
+        prefs(context).edit().remove("device_token").remove("device_id").remove("telegram_bot_token").apply();
     }
 
     static void saveDeviceId(Context context, String id) {
