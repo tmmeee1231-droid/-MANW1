@@ -75,18 +75,20 @@ app.post("/v1/pair", pairingLimiter, (req, res) => {
   const id = crypto.randomUUID();
   const deviceToken = randomToken();
   const now = Date.now();
-  const pairTransaction = db.transaction(() => {
+  try {
+    db.exec("BEGIN IMMEDIATE");
     const stillValid = db.prepare("SELECT code_hash FROM pairing_codes WHERE code_hash=? AND used_at IS NULL AND expires_at>?").get(codeHash, Date.now());
-    if (!stillValid) throw new Error("pairing_code_already_used");
+    if (!stillValid) {
+      db.exec("ROLLBACK");
+      return res.status(400).json({ error: "invalid_or_expired_code" });
+    }
     db.prepare("INSERT INTO devices(id,name,token_hash,created_at,last_seen_at) VALUES(?,?,?,?,?)")
       .run(id, name, sha256(deviceToken), now, now);
     db.prepare("UPDATE pairing_codes SET used_at=? WHERE code_hash=?").run(now, codeHash);
-  });
-  try {
-    pairTransaction();
+    db.exec("COMMIT");
     res.status(201).json({ deviceId: id, deviceToken, message: "Store this token securely; it is shown once." });
   } catch (error) {
-    if (error.message === "pairing_code_already_used") return res.status(400).json({ error: "invalid_or_expired_code" });
+    try { db.exec("ROLLBACK"); } catch {}
     console.error("pairing failed", error);
     res.status(500).json({ error: "pairing_failed" });
   }
