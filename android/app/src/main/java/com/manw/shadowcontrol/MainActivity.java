@@ -36,6 +36,7 @@ public class MainActivity extends Activity {
     private EditText apiUrl;
     private EditText pairingCode;
     private EditText deviceName;
+    private EditText botToken;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -93,6 +94,18 @@ public class MainActivity extends Activity {
         deviceName = field("اسم هذا الهاتف");
         deviceName.setText(Build.MANUFACTURER + " " + Build.MODEL);
         root.addView(deviceName, matchWrap());
+
+        botToken = field("توكن بوت Telegram");
+        botToken.setInputType(129);
+        try {
+            String saved = DeviceCredentialStore.loadBotToken(this);
+            if (saved != null) botToken.setText(saved);
+        } catch (Exception ignored) { }
+        root.addView(botToken, matchWrap());
+
+        Button saveToken = makeButton("حفظ واختبار التوكن");
+        saveToken.setOnClickListener(v -> saveAndTestBotToken());
+        root.addView(saveToken, buttonParams());
 
         pairingCode = field("رمز الربط المكوّن من 6 أرقام");
         pairingCode.setInputType(2);
@@ -165,6 +178,53 @@ public class MainActivity extends Activity {
         }
         getPreferences(MODE_PRIVATE).edit().putString("api_url", value).apply();
         return value;
+    }
+
+    private void saveAndTestBotToken() {
+        String token = botToken.getText().toString().trim();
+        if (!token.matches("[0-9]{5,}:[A-Za-z0-9_-]{20,}")) {
+            status.setText("صيغة التوكن غير صحيحة. انسخه من BotFather.");
+            return;
+        }
+        try {
+            DeviceCredentialStore.saveBotToken(this, token);
+        } catch (Exception e) {
+            status.setText("تعذر حفظ التوكن: " + safeMessage(e));
+            return;
+        }
+        status.setText("تم حفظ التوكن مشفرًا. جارٍ اختباره...");
+        network.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL(
+                        "https://api.telegram.org/bot" + token + "/getMe").openConnection();
+                connection.setConnectTimeout(12000);
+                connection.setReadTimeout(12000);
+                int code = connection.getResponseCode();
+                InputStream stream = code >= 200 && code < 300
+                        ? connection.getInputStream() : connection.getErrorStream();
+                StringBuilder responseText = new StringBuilder();
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) responseText.append(line);
+                }
+                JSONObject response = new JSONObject(responseText.toString());
+                if (code >= 200 && code < 300 && response.optBoolean("ok")) {
+                    JSONObject bot = response.optJSONObject("result");
+                    String username = bot == null ? "" : bot.optString("username", "");
+                    runOnUiThread(() -> status.setText(
+                            "التوكن صحيح ✓\nالبوت: @" + username
+                            + "\nتم حفظه مشفرًا على هذا الهاتف."));
+                } else {
+                    runOnUiThread(() -> status.setText("Telegram رفض التوكن؛ راجعه من BotFather."));
+                }
+            } catch (Exception e) {
+                runOnUiThread(() -> status.setText("تعذر اختبار التوكن: " + safeMessage(e)));
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        });
     }
 
     private void pairDevice() {
