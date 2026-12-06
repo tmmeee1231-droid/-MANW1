@@ -14,7 +14,7 @@
 
 ```sh
 pkg update -y && pkg upgrade -y
-pkg install -y git nodejs-lts cloudflared
+pkg install -y git nodejs-lts cloudflared openssl-tool
 node -v
 cloudflared --version
 ```
