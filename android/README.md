@@ -1,22 +1,24 @@
 # MANW SHADOW CONTROL — Android
 
-## Build the starter app
-- Open the `android/` folder in Android Studio.
-- Use JDK 17 and Android SDK 35.
-- Android Gradle Plugin: 8.7.3; Kotlin: 2.0.21.
-- The app module is in `app/`.
+## Build
+- JDK 17
+- Android SDK Platform 35
+- Gradle 8.9
+- Android Gradle Plugin 8.7.3
 
-If Gradle 8.9 is installed locally, run from this folder:
+From the repository root:
 ```bash
+cd android
 gradle assembleDebug
 ```
-The debug APK is normally generated at `app/build/outputs/apk/debug/app-debug.apk`.
+The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Included in version 0.1.0
-- Arabic RTL black/red starter screen.
-- Notification permission request when the user taps the notification option (Android 13+).
-- Android system document picker for user-selected photos/videos.
-- Selected media stays local; this starter version does not upload files.
+## Implemented in 0.1.0
+- Native Android Java application with Arabic RTL black/red starter UI.
+- Notification permission is requested only after tapping the notification option (Android 13+).
+- System document picker lets the user choose multiple images/videos.
+- Selected media remains local; this version does not upload or remotely expose files.
+- GitHub Actions workflow builds a debug APK and stores it as an artifact.
 
 ## Not connected yet
 - Device pairing and authenticated backend.
