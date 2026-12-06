@@ -114,7 +114,18 @@ public class MainActivity extends Activity {
             } else if (data.getData() != null) {
                 selected.add(data.getData());
             }
-            status.setText("تم اختيار " + selected.size() + " ملف — لم يتم رفعه أو مشاركته");
+            int persisted = 0;
+            for (Uri uri : selected) {
+                try {
+                    getContentResolver().takePersistableUriPermission(
+                            uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    persisted++;
+                } catch (SecurityException ignored) {
+                    // Some document providers do not offer persistable grants.
+                }
+            }
+            status.setText("تم اختيار " + selected.size() + " ملف. صلاحية قراءة محفوظة لـ "
+                    + persisted + " ملف — لم يتم رفع أو مشاركة أي ملف.");
         }
     }
 
