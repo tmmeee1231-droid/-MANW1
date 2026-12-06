@@ -1,5 +1,6 @@
 import express from "express";
 import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 import crypto from "node:crypto";
 import pg from "pg";
 
@@ -8,6 +9,8 @@ const app = express();
 app.disable("x-powered-by");
 app.use(helmet());
 app.use(express.json({ limit: "16kb" }));
+const pairingLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: "draft-7", legacyHeaders: false });
+const adminLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false });
 
 const PORT = Number(process.env.PORT || 3000);
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -57,7 +60,7 @@ await pool.query(schema);
 
 app.get("/health", (_req, res) => res.json({ ok: true, service: "manw-shadow-control-api" }));
 
-app.post("/v1/pairing-codes", adminOnly, async (_req, res) => {
+app.post("/v1/pairing-codes", adminLimiter, adminOnly, async (_req, res) => {
   const code = randomCode();
   await pool.query(
     "INSERT INTO pairing_codes(code_hash, expires_at) VALUES($1, NOW() + INTERVAL '5 minutes')",
@@ -66,7 +69,7 @@ app.post("/v1/pairing-codes", adminOnly, async (_req, res) => {
   res.status(201).json({ code, expiresInSeconds: 300 });
 });
 
-app.post("/v1/pair", async (req, res) => {
+app.post("/v1/pair", pairingLimiter, async (req, res) => {
   const code = String(req.body?.code || "").trim();
   const name = String(req.body?.deviceName || "").trim().slice(0, 80);
   if (!/^\d{6}$/.test(code) || !name) {
@@ -112,14 +115,14 @@ app.post("/v1/device/heartbeat", async (req, res) => {
   res.json({ ok: true, deviceId: result.rows[0].id, serverTime: new Date().toISOString() });
 });
 
-app.get("/v1/devices", adminOnly, async (_req, res) => {
+app.get("/v1/devices", adminLimiter, adminOnly, async (_req, res) => {
   const result = await pool.query(
     "SELECT id,name,created_at,last_seen_at,revoked_at FROM devices ORDER BY created_at DESC LIMIT 100"
   );
   res.json({ devices: result.rows });
 });
 
-app.post("/v1/devices/:id/revoke", adminOnly, async (req, res) => {
+app.post("/v1/devices/:id/revoke", adminLimiter, adminOnly, async (req, res) => {
   const result = await pool.query(
     "UPDATE devices SET revoked_at=NOW() WHERE id=$1 AND revoked_at IS NULL RETURNING id",
     [req.params.id]
