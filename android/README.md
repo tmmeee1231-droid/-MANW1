@@ -1,18 +1,29 @@
-# Android app
+# MANW SHADOW CONTROL — Android
 
-الهدف: تطبيق Android واضح للمستخدم، يعرض حالة الاتصال والصلاحيات ويتيح ربط الجهاز يدويًا.
+## Build the starter app
+- Open the `android/` folder in Android Studio.
+- Use JDK 17 and Android SDK 35.
+- Android Gradle Plugin: 8.7.3; Kotlin: 2.0.21.
+- The app module is in `app/`.
 
-## أول مرحلة
-- شاشة تعريف وخصوصية.
-- ربط الجهاز برمز pairing مؤقت من لوحة التحكم.
-- طلب أقل الصلاحيات اللازمة عند استخدام الميزة.
-- Photo Picker لمشاركة صور/فيديوهات يختارها المستخدم.
-- صفحة حالة البطارية والتخزين والاتصال.
-- إلغاء الربط ومسح بيانات التطبيق.
+If Gradle 8.9 is installed locally, run from this folder:
+```bash
+gradle assembleDebug
+```
+The debug APK is normally generated at `app/build/outputs/apk/debug/app-debug.apk`.
 
-## قيود Android
-الأذونات ليست دائمة أو موحدة؛ صلاحيات الصور والإشعارات والإعدادات الخاصة تخضع لنظام Android وإعدادات المستخدم. لا نحاول تجاوز ذلك.
+## Included in version 0.1.0
+- Arabic RTL black/red starter screen.
+- Notification permission request when the user taps the notification option (Android 13+).
+- Android system document picker for user-selected photos/videos.
+- Selected media stays local; this starter version does not upload files.
 
+## Not connected yet
+- Device pairing and authenticated backend.
+- Telegram bot.
+- Remote status synchronization.
 
-## فصل الأذونات
-راجع مجلد `permissions/`؛ يحتوي قائمة الأذونات وأسبابها ودليل طلبها وسحبها. ملف AndroidManifest موجود في `app/src/main/AndroidManifest.xml`.
+## Permission policy
+Permissions are requested only when the related feature is used. Android permissions can be revoked by the user or system; the app never promises permanent access.
+
+See `permissions/permissions-list.md` and `permissions/permissions-guide.md` for the reviewed permission inventory and user-facing rules. The manifest is at `app/src/main/AndroidManifest.xml`.
