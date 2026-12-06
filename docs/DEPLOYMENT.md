@@ -25,7 +25,7 @@ cloudflared --version
 
 ```sh
 git clone https://github.com/tmmeee1231-droid/-MANW1.git
-cd -MANW1/server
+cd -- "$HOME/-MANW1/server"
 npm install
 mkdir -p data
 export ADMIN_API_KEY="$(openssl rand -hex 32)"
@@ -81,6 +81,7 @@ export ADMIN_API_KEY="$(cat "$HOME/.manw_admin_key")"
 set -a
 . ./.env
 set +a
+export ADMIN_API_KEY="$(cat "$HOME/.manw_admin_key")"
 npm start
 ```
 
